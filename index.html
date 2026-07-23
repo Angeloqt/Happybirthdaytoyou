@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday My Love! 💕✨</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@600;700;800&display=swap');
+
+    :root {
+      --pink-primary: #ff7597;
+      --pink-dark: #e04870;
+      --pink-soft: #ffe4eb;
+      --gold-accent: #f8b832;
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --text-dark: #2d1f2d;
+      --text-muted: #5c435c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at center, #ffe0e9 0%, #fca1be 100%);
+      font-family: 'Nunito', sans-serif;
+      color: var(--text-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    /* 3D Background Canvas */
+    #webgl-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Cute Glassmorphism Card */
+    .card-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 460px;
+      padding: 32px 24px;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 4px solid #ffffff;
+      border-radius: 32px;
+      box-shadow: 0 20px 40px rgba(224, 72, 112, 0.25),
+                  0 0 0 10px rgba(255, 255, 255, 0.4);
+      text-align: center;
+      transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    /* SCENE 1: INTRO & CAKE */
+    .intro-scene {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .cake-title {
+      font-family: 'Fredoka', cursive;
+      font-size: 1.8rem;
+      color: var(--pink-dark);
+      text-shadow: 2px 2px 0px #ffffff;
+      line-height: 1.2;
+    }
+
+    .cake-subtitle {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      max-width: 90%;
+      line-height: 1.4;
+    }
+
+    /* Embedded 3D Cake Canvas Container */
+    .cake-container-3d {
+      width: 100%;
+      height: 220px;
+      position: relative;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(255, 228, 235, 0.6), rgba(255, 255, 255, 0.8));
+      border: 2px dashed var(--pink-primary);
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    #cake-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* SCENE 2: MESSAGE CARD */
+    .message-scene {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .message-scene.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .photo-frame {
+      position: relative;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      padding: 5px;
+      background: linear-gradient(135deg, var(--pink-primary), var(--gold-accent));
+      box-shadow: 0 10px 25px rgba(255, 117, 151, 0.4);
+      margin-bottom: 16px;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+    }
+
+    .photo-frame::before {
+      content: '👑';
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-10deg);
+      font-size: 28px;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
+    }
+
+    .birthday-h1 {
+      font-family: 'Fredoka', cursive;
+      color: var(--pink-dark);
+      font-size: 1.8rem;
+      margin-bottom: 12px;
+      text-shadow: 1px 1px 0px #ffffff;
+    }
+
+    .message-text {
+      font-size: 0.98rem;
+      line-height: 1.65;
+      color: var(--text-dark);
+      margin-bottom: 20px;
+      font-weight: 700;
+      background: var(--pink-soft);
+      padding: 18px;
+      border-radius: 20px;
+      border: 2px dashed var(--pink-primary);
+      text-align: left;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .signature {
+      font-family: 'Fredoka', cursive;
+      color: var(--pink-dark);
+      font-size: 1.25rem;
+      letter-spacing: 0.5px;
+    }
+
+    /* Interactive Buttons */
+    .btn-cute {
+      background: linear-gradient(135deg, var(--pink-primary), var(--pink-dark));
+      color: #ffffff;
+      padding: 14px 32px;
+      font-family: 'Fredoka', cursive;
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(224, 72, 112, 0.4);
+      transition: all 0.3s ease;
+      width: 100%;
+      max-width: 280px;
+    }
+
+    .btn-cute:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 12px 24px rgba(224, 72, 112, 0.5);
+    }
+
+    .btn-cute:active {
+      transform: translateY(1px);
+    }
+  </style>
+
+  <!-- Three.js for 3D Graphics -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+  <!-- Floating Hearts Background Canvas -->
+  <canvas id="webgl-canvas"></canvas>
+
+  <!-- Cute Card Container -->
+  <div class="card-container">
+    
+    <!-- STEP 1: INTRO WITH 3D CAKE -->
+    <div class="intro-scene" id="intro-scene">
+      <h2 class="cake-title">Make a wish, my love! 🎂✨</h2>
+      
+      <!-- Embedded 3D Cake Canvas -->
+      <div class="cake-container-3d">
+        <canvas id="cake-canvas"></canvas>
+      </div>
+
+      <p class="cake-subtitle" id="cake-instruction">
+        A sweet birthday cake baked with all my love, just for you! 💕
+      </p>
+
+      <button class="btn-cute" id="action-btn">Light Candle 🕯️</button>
+    </div>
+
+    <!-- STEP 2: PERSONALIZED BIRTHDAY MESSAGE -->
+    <div class="message-scene" id="message-scene">
+      <div class="photo-frame">
+        <!-- REPLACE THIS LINK WITH HER PHOTO -->
+        <img src="1.jpg" alt="My Pretty Girlfriend">
+      </div>
+      
+      <h1 class="birthday-h1">Happy Birthday, Cutie! 🌸</h1>
+      
+      <div class="message-text">
+        Happy Birthday to my favorite person in the entire world! 💕
+        <br><br>
+        I’ve been waiting to celebrate you today because you deserve all the love, happiness, and sweetness this world has to offer. Looking back at everything we’ve shared, I honestly can’t imagine my life without you in it. You have this incredible way of making ordinary days feel like something special just by being yourself.
+        <br><br>
+        Thank you for your warmth, your kindness, your hilarious moments, and the way you always know how to make me smile. You’re not just my girlfriend you’re my best friend, my safe space, and my favorite part of every day.
+        <br><br>
+        I hope this year brings you closer to all your dreams and fills your life with as much joy as you bring into mine. I can’t wait to celebrate you today and keep making unforgettable memories together.
+        <br><br>
+        Happy Birthday, gorgeous. I love you so much! ❤️✨
+      </div>
+
+      <div class="signature">Forever & always yours, ❤️</div>
+    </div>
+
+  </div>
+
+  <!-- Background Music -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="HAPPY BIRTHDAY TO YOU.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    // --- 1. FLOATING HEARTS & CONFETTI BACKGROUND CANVAS ---
+    const bgCanvas = document.getElementById('webgl-canvas');
+    const bgScene = new THREE.Scene();
+    const bgCamera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+    bgCamera.position.z = 5;
+
+    const bgRenderer = new THREE.WebGLRenderer({ canvas: bgCanvas, antialias: true, alpha: true });
+    bgRenderer.setSize(window.innerWidth, window.innerHeight);
+    bgRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    // Floating 3D Hearts
+    const heartsGroup = new THREE.Group();
+    const heartShape = new THREE.Shape();
+    heartShape.moveTo(0, 0);
+    heartShape.bezierCurveTo(0, 0.3, -0.3, 0.6, -0.6, 0.6);
+    heartShape.bezierCurveTo(-1, 0.6, -1, 0.1, -1, 0.1);
+    heartShape.bezierCurveTo(-1, -0.3, -0.4, -0.7, 0, -1);
+    heartShape.bezierCurveTo(0.4, -0.7, 1, -0.3, 1, 0.1);
+    heartShape.bezierCurveTo(1, 0.1, 1, 0.6, 0.6, 0.6);
+    heartShape.bezierCurveTo(0.3, 0.6, 0, 0.3, 0, 0);
+
+    const extrudeSettings = { depth: 0.1, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.05, bevelThickness: 0.05 };
+    const heartGeo = new THREE.ExtrudeGeometry(heartShape, extrudeSettings);
+    const heartMat = new THREE.MeshBasicMaterial({ color: 0xff7597, transparent: true, opacity: 0.45 });
+
+    for (let i = 0; i < 12; i++) {
+      const mesh = new THREE.Mesh(heartGeo, heartMat);
+      mesh.scale.set(0.08, 0.08, 0.08);
+      mesh.rotation.z = Math.PI;
+      mesh.position.set((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 4);
+      heartsGroup.add(mesh);
+    }
+    bgScene.add(heartsGroup);
+
+    // Confetti Particles
+    const confettiCount = 150;
+    const confettiGeo = new THREE.PlaneGeometry(0.08, 0.08);
+    const confettiColors = [0xff7597, 0xf8b832, 0x4caf50, 0x00bcd4, 0xab47bc];
+    const confettiGroup = new THREE.Group();
+    const confettiParticles = [];
+
+    for (let i = 0; i < confettiCount; i++) {
+      const mat = new THREE.MeshBasicMaterial({
+        color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+        side: THREE.DoubleSide
+      });
+      const p = new THREE.Mesh(confettiGeo, mat);
+      p.position.set((Math.random() - 0.5) * 8, Math.random() * 6 + 2, (Math.random() - 0.5) * 4);
+      p.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
+      p.userData = { vy: -(Math.random() * 0.03 + 0.015), rotX: Math.random() * 0.05, rotY: Math.random() * 0.05 };
+      p.visible = false;
+      confettiParticles.push(p);
+      confettiGroup.add(p);
+    }
+    bgScene.add(confettiGroup);
+
+
+    // --- 2. EMBEDDED 3D CAKE CANVAS ---
+    const cakeCanvas = document.getElementById('cake-canvas');
+    const cakeScene = new THREE.Scene();
+    const cakeCamera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    cakeCamera.position.set(0, 1.1, 3.2);
+    cakeCamera.lookAt(0, 0.1, 0);
+
+    const cakeRenderer = new THREE.WebGLRenderer({ canvas: cakeCanvas, antialias: true, alpha: true });
+    cakeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    function updateCakeCanvasSize() {
+      const container = cakeCanvas.parentElement;
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      cakeRenderer.setSize(width, height);
+      cakeCamera.aspect = width / height;
+      cakeCamera.updateProjectionMatrix();
+    }
+    updateCakeCanvasSize();
+
+    // Lighting for Cake
+    const ambLight = new THREE.AmbientLight(0xffffff, 0.9);
+    cakeScene.add(ambLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffb6c1, 1.2);
+    dirLight.position.set(2, 4, 3);
+    cakeScene.add(dirLight);
+
+    // Build Cake Group
+    const cakeGroup = new THREE.Group();
+
+    // Cake Plate
+    const plateGeo = new THREE.CylinderGeometry(1.2, 1.1, 0.06, 32);
+    const plateMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1 });
+    const plate = new THREE.Mesh(plateGeo, plateMat);
+    plate.position.y = -0.45;
+    cakeGroup.add(plate);
+
+    // Bottom Layer
+    const bottomTierGeo = new THREE.CylinderGeometry(0.9, 0.9, 0.45, 32);
+    const bottomTierMat = new THREE.MeshStandardMaterial({ color: 0xff7597, roughness: 0.3 });
+    const bottomTier = new THREE.Mesh(bottomTierGeo, bottomTierMat);
+    bottomTier.position.y = -0.2;
+    cakeGroup.add(bottomTier);
+
+    // Top Layer
+    const topTierGeo = new THREE.CylinderGeometry(0.6, 0.6, 0.38, 32);
+    const topTierMat = new THREE.MeshStandardMaterial({ color: 0xffb6c1, roughness: 0.3 });
+    const topTier = new THREE.Mesh(topTierGeo, topTierMat);
+    topTier.position.y = 0.2;
+    cakeGroup.add(topTier);
+
+    // Cream Dollops
+    const creamGeo = new THREE.SphereGeometry(0.07, 16, 16);
+    const creamMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 });
+    for (let i = 0; i < 8; i++) {
+      const angle = (i / 8) * Math.PI * 2;
+      const cream = new THREE.Mesh(creamGeo, creamMat);
+      cream.position.set(Math.cos(angle) * 0.6, 0.4, Math.sin(angle) * 0.6);
+      cakeGroup.add(cream);
+    }
+
+    // Candle
+    const candleGeo = new THREE.CylinderGeometry(0.035, 0.035, 0.3, 16);
+    const candleMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+    const candle = new THREE.Mesh(candleGeo, candleMat);
+    candle.position.set(0, 0.54, 0);
+    cakeGroup.add(candle);
+
+    // Candle Flame
+    const flameGeo = new THREE.ConeGeometry(0.05, 0.14, 16);
+    const flameMat = new THREE.MeshBasicMaterial({ color: 0xffa500 });
+    const flame = new THREE.Mesh(flameGeo, flameMat);
+    flame.position.set(0, 0.74, 0);
+    flame.scale.set(0, 0, 0); // Hidden initially
+    cakeGroup.add(flame);
+
+    cakeScene.add(cakeGroup);
+
+
+    // --- 3. ANIMATION LOOP ---
+    let confettiActive = false;
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      // Rotate Background Hearts
+      heartsGroup.rotation.y += 0.003;
+
+      // Rotate Cake Slow & Smooth
+      cakeGroup.rotation.y += 0.008;
+
+      // Flame Flicker
+      if (flame.scale.x > 0) {
+        flame.scale.x = 1 + Math.sin(Date.now() * 0.02) * 0.15;
+        flame.scale.y = 1 + Math.cos(Date.now() * 0.02) * 0.15;
+      }
+
+      // Falling Confetti Animation
+      if (confettiActive) {
+        confettiParticles.forEach(p => {
+          p.visible = true;
+          p.position.y += p.userData.vy;
+          p.rotation.x += p.userData.rotX;
+          p.rotation.y += p.userData.rotY;
+
+          if (p.position.y < -3) p.position.y = 4;
+        });
+      }
+
+      bgRenderer.render(bgScene, bgCamera);
+      cakeRenderer.render(cakeScene, cakeCamera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      bgCamera.aspect = window.innerWidth / window.innerHeight;
+      bgCamera.updateProjectionMatrix();
+      bgRenderer.setSize(window.innerWidth, window.innerHeight);
+
+      updateCakeCanvasSize();
+    });
+
+
+    // --- 4. STEP-BY-STEP INTERACTIVE FLOW ---
+    const actionBtn = document.getElementById('action-btn');
+    const cakeInstruction = document.getElementById('cake-instruction');
+    const introScene = document.getElementById('intro-scene');
+    const messageScene = document.getElementById('message-scene');
+    const bgMusic = document.getElementById('bg-music');
+
+    let currentStep = 0;
+
+    actionBtn.addEventListener('click', () => {
+      if (currentStep === 0) {
+        // STEP 1: LIGHT CANDLE & PLAY MUSIC
+        bgMusic.play().catch(() => console.log("Audio play blocked by browser policy"));
+        
+        flame.scale.set(1, 1, 1);
+        cakeInstruction.innerText = "Close your eyes, make a special wish! 🌠";
+        actionBtn.innerText = "Blow Candle & Open Card 🌬️✨";
+        currentStep = 1;
+
+      } else if (currentStep === 1) {
+        // STEP 2: BLOW CANDLE & SHOW MESSAGE
+        flame.scale.set(0, 0, 0); // Blow out flame
+        confettiActive = true; // Start Confetti
+
+        // Transition Scenes
+        introScene.style.opacity = '0';
+        introScene.style.transform = 'translateY(-15px)';
+
+        setTimeout(() => {
+          introScene.style.display = 'none';
+          messageScene.classList.add('active');
+        }, 500);
+      }
+    });
+  </script>
+</body>
+</html>
